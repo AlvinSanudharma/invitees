@@ -1,10 +1,18 @@
 # PRD — Platform Self-Service Undangan Digital Pernikahan Indonesia
 
-**Status:** Draft v0.1  
+**Status:** Draft v0.2  
 **Tanggal:** 23 Oktober 2026  
 **Pemilik produk:** TBD  
 **Target rilis:** TBD  
-**Tech stack, budget, dan deadline:** TBD
+**Tech stack:** Next.js App Router untuk frontend dan API, PostgreSQL sebagai database relasional, Prisma sebagai ORM, dan Supabase Storage sebagai object storage.  
+**Budget dan deadline:** TBD
+
+### Riwayat Versi
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| v0.2 | 23 Oktober 2026 | Menambahkan tech stack Next.js App Router, Next.js Route Handlers, PostgreSQL, Prisma, dan Supabase Storage; memperbarui arsitektur serta integration points. |
+| v0.1 | 23 Oktober 2026 | Draft awal PRD: scope produk, user stories, acceptance criteria, arsitektur referensi, roadmap, dan risiko. |
 
 ## 1. Executive Summary
 
@@ -131,7 +139,17 @@ Evaluasi AI tidak berlaku untuk MVP. Jika fitur AI seperti penulisan love story 
 
 ### Architecture Overview
 
-Arsitektur referensi: web client responsif → application/API layer → database relasional dan object storage → public rendering layer/CDN. Auth service menangani credential, verification, reset, dan session. Billing service membuat order Midtrans, menerima webhook tervalidasi, lalu memperbarui entitlement subscription secara idempotent. Admin service mengelola kategori, template, versi schema, `themeConfig`, dan audit log.
+#### Technology Stack
+
+- **Frontend:** Next.js dengan App Router dan React Server Components bila sesuai; Client Components hanya digunakan untuk interaksi yang membutuhkan browser state.
+- **Backend/API:** Next.js API melalui Route Handlers pada App Router untuk endpoint authenticated, admin, public, upload, dan webhook Midtrans.
+- **Database:** PostgreSQL sebagai sumber kebenaran data transaksional.
+- **ORM:** Prisma untuk schema, migration, type-safe query, dan transaction handling terhadap PostgreSQL.
+- **File storage:** Supabase Storage untuk foto galeri dan aset template, dengan bucket/access policy serta signed URL sesuai kebutuhan.
+- **Payment:** Midtrans Snap.
+- **Deployment/hosting, email provider, auth/session library, CDN, dan observability tooling:** TBD.
+
+Arsitektur aplikasi: Next.js App Router menangani halaman dashboard/admin dan public renderer; Next.js Route Handlers menyediakan API; Prisma mengakses PostgreSQL; Supabase Storage menyimpan foto dan aset; public rendering layer dapat memakai caching/CDN sesuai kebutuhan deployment. Auth service menangani credential, verification, reset, dan session. Billing service membuat order Midtrans, menerima webhook tervalidasi, lalu memperbarui entitlement subscription secara idempotent. Admin service mengelola kategori, template, versi schema, `themeConfig`, dan audit log.
 
 Alur utama:
 
@@ -160,7 +178,7 @@ Kontrak penting:
 
 - **Midtrans Snap:** create transaction, client checkout, server-side status verification, webhook notification, idempotency, dan reconciliation job. Credential disimpan sebagai secret dan tidak dikirim ke client.
 - **Email provider:** verification email, password reset, dan email transaksi; provider dan SLA **TBD**.
-- **Storage/CDN:** upload foto dengan signed URL, content-type/size validation, image optimization, dan access policy; provider **TBD**.
+- **Supabase Storage:** upload foto dengan signed URL atau server-mediated upload, content-type/size validation, image optimization, bucket policy, dan access policy. Metadata aset disimpan di PostgreSQL melalui Prisma.
 - **Maps/link lokasi:** MVP menyimpan link peta yang diberikan user; integrasi API peta **TBD**.
 - **Observability:** structured logs, metrics untuk publish/payment/public errors, error tracking, dan alerting; tooling **TBD**.
 
@@ -228,7 +246,7 @@ Kontrak penting:
 
 - Nama produk, positioning, pricing, periode subscription, dan mata uang/tax treatment.
 - Target numerik KPI publikasi, SLA support, serta target traffic dan concurrency.
-- Framework frontend/backend, database, auth provider, email provider, storage/CDN, observability, dan hosting.
+- Auth/session library, email provider, CDN, observability, hosting/deployment, dan environment management.
 - Apakah subscription bersifat recurring atau one-time per paket, serta kebijakan refund/chargeback.
 - Kebijakan unpublish, delete, slug change, data retention, dan ownership saat subscription expired.
 - Format template: JSON/schema system, batasan HTML/CSS, sanitasi, dan mekanisme versioning.
