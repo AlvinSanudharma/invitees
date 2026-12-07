@@ -12,6 +12,12 @@
       "sourceType": "github",
       "skillPath": "prd-to-issues/SKILL.md",
       "computedHash": "d7d841becb200d8ae4322d6a81801025e3c57b6710f70b789b419c496ed4c59e"
+    },
+    "to-tickets": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/to-tickets/SKILL.md",
+      "computedHash": "9d7607b52196555b015a00f755a81a33aa85e225c755d766e90db7a1aaa605f8"
     }
   }
 }
