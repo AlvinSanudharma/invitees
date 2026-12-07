@@ -43,10 +43,14 @@ export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setNotice(null);
     const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
     const password = String(formData.get("password") ?? "");
     const confirmation = String(formData.get("passwordConfirmation") ?? "");
 
@@ -55,7 +59,28 @@ export default function SignUpPage() {
       return;
     }
 
-    setNotice("Your account will be created when authentication is connected.");
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/auth/sign-up", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await response.json() as { message?: string };
+
+      if (!response.ok) {
+        setNotice(data.message ?? "We could not create your account. Please try again.");
+        return;
+      }
+
+      setNotice("Account created successfully. You can sign in once email verification is available.");
+      event.currentTarget.reset();
+    } catch {
+      setNotice("We could not reach the server. Please check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -87,10 +112,10 @@ export default function SignUpPage() {
 
           <form className="sign-in-form" onSubmit={handleSubmit}>
             <div className="sign-in-field">
-              <label htmlFor="inputName">Full name <span className="sign-up-optional">(optional)</span></label>
+              <label htmlFor="inputName">Full name</label>
               <div className="sign-in-input-wrap">
                 <UserIcon />
-                <input id="inputName" name="name" type="text" placeholder="Your name" autoComplete="name" />
+                <input id="inputName" name="name" type="text" placeholder="Your name" autoComplete="name" required />
               </div>
             </div>
 
@@ -134,8 +159,8 @@ export default function SignUpPage() {
               </div>
             </div>
 
-            <button type="submit" className="sign-in-submit">
-              <span>Create account</span>
+            <button type="submit" className="sign-in-submit" disabled={isSubmitting} aria-busy={isSubmitting}>
+              <span>{isSubmitting ? "Creating account..." : "Create account"}</span>
               <Icon name="arrow-right" />
             </button>
 
