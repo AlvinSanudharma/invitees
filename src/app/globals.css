@@ -1,6 +1,12 @@
 :root {
   color-scheme: light;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Lexend Deca", Arial, Helvetica, sans-serif;
+  --sign-in-primary: #165dff;
+  --sign-in-primary-hover: #0e4bd9;
+  --sign-in-foreground: #080c1a;
+  --sign-in-secondary: #6a7686;
+  --sign-in-border: #e5e8ed;
+  --sign-in-muted: #eff2f7;
 }
 
 * {
@@ -9,15 +15,388 @@
 
 body {
   margin: 0;
-  background: #fffaf5;
-  color: #2d211b;
+  background: #fff;
+  color: var(--sign-in-foreground);
 }
 
-main {
-  display: grid;
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+.sign-in-page {
+  display: flex;
   min-height: 100vh;
-  place-content: center;
-  gap: 0.5rem;
+  width: 100%;
+  background: #fff;
+  font-family: var(--font-lexend-deca), Arial, Helvetica, sans-serif;
+}
+
+.sign-in-hero {
+  position: relative;
+  display: flex;
+  width: 50%;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--sign-in-muted);
+}
+
+.sign-in-hero-image,
+.sign-in-hero-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sign-in-hero-image {
+  object-fit: cover;
+}
+
+.sign-in-hero-overlay {
+  background: linear-gradient(to top, rgb(0 0 0 / 60%), rgb(0 0 0 / 20%), transparent);
+}
+
+.sign-in-hero-copy {
+  position: absolute;
+  right: 3rem;
+  bottom: 3rem;
+  left: 3rem;
+  color: #fff;
+}
+
+.sign-in-quote-card {
+  max-width: 32rem;
   padding: 2rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 1.5rem;
+  background: rgb(255 255 255 / 10%);
+  backdrop-filter: blur(12px);
+}
+
+.sign-in-quote-icon {
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 1rem;
+  color: rgb(255 255 255 / 60%);
+}
+
+.sign-in-quote-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.875rem;
+  line-height: 1.2;
+}
+
+.sign-in-quote-card p {
+  margin: 0;
+  color: rgb(255 255 255 / 80%);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.sign-in-panel {
+  position: relative;
+  display: flex;
+  width: 50%;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  overflow: hidden;
+}
+
+.sign-in-decoration {
+  position: absolute;
+  top: -5rem;
+  right: -5rem;
+  width: 20rem;
+  height: 20rem;
+  border-radius: 999px;
+  background: rgb(22 93 255 / 5%);
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+.sign-in-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 26.25rem;
+}
+
+.sign-in-header {
+  margin-bottom: 2.5rem;
+}
+
+.sign-in-logo {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1.5rem;
+  place-items: center;
+  border-radius: 1rem;
+  background: rgb(22 93 255 / 10%);
+  color: var(--sign-in-primary);
+}
+
+.sign-in-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sign-in-header h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.875rem;
+  line-height: 1.25;
+}
+
+.sign-in-header p,
+.sign-in-footer,
+.sign-in-notice {
+  color: var(--sign-in-secondary);
+}
+
+.sign-in-header p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.sign-in-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.sign-in-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sign-in-field label,
+.sign-in-label-row label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sign-up-optional {
+  color: var(--sign-in-secondary);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.sign-in-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sign-in-label-row a,
+.sign-in-footer a {
+  color: var(--sign-in-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sign-in-label-row a:hover,
+.sign-in-footer a:hover {
+  color: var(--sign-in-primary-hover);
+}
+
+.sign-in-input-wrap {
+  position: relative;
+}
+
+.sign-in-input-icon {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--sign-in-secondary);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.sign-in-input-wrap input {
+  width: 100%;
+  padding: 0.875rem 1rem 0.875rem 2.75rem;
+  border: 1px solid var(--sign-in-border);
+  border-radius: 0.75rem;
+  outline: none;
+  color: var(--sign-in-foreground);
+  background: #fff;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sign-in-input-wrap input::placeholder {
+  color: rgb(106 118 134 / 60%);
+}
+
+.sign-in-input-wrap input:focus {
+  border-color: var(--sign-in-primary);
+  box-shadow: 0 0 0 4px rgb(22 93 255 / 10%);
+}
+
+.sign-in-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.875rem;
+  display: grid;
+  padding: 0;
+  border: 0;
+  color: var(--sign-in-secondary);
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.sign-in-password-toggle:hover {
+  color: var(--sign-in-foreground);
+}
+
+.sign-in-remember {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -0.25rem 0 0.5rem;
+  color: var(--sign-in-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sign-in-remember input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--sign-in-primary);
+  cursor: pointer;
+}
+
+.sign-in-submit,
+.sign-in-google {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.sign-in-submit {
+  margin-top: 0.5rem;
+  border: 1px solid var(--sign-in-primary);
+  color: #fff;
+  background: var(--sign-in-primary);
+  font-weight: 700;
+}
+
+.sign-in-submit:hover {
+  border-color: var(--sign-in-primary-hover);
+  background: var(--sign-in-primary-hover);
+  box-shadow: 0 0.75rem 1.5rem rgb(22 93 255 / 20%);
+}
+
+.sign-in-submit:hover .sign-in-icon {
+  transform: translateX(0.25rem);
+}
+
+.sign-in-submit .sign-in-icon {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 150ms ease;
+}
+
+.sign-in-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0;
+  color: var(--sign-in-secondary);
+  font-size: 0.875rem;
+}
+
+.sign-in-divider span {
+  height: 1px;
+  flex: 1;
+  background: var(--sign-in-border);
+}
+
+.sign-in-divider strong {
+  font-weight: 500;
+}
+
+.sign-in-google {
+  border: 1px solid var(--sign-in-border);
+  color: var(--sign-in-foreground);
+  background: #fff;
+  font-weight: 600;
+}
+
+.sign-in-google:hover {
+  background: var(--sign-in-muted);
+}
+
+.sign-in-google-mark {
+  display: inline-grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  color: #4285f4;
+  font-family: Arial, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.sign-in-footer {
+  margin: 2rem 0 0;
   text-align: center;
+  font-size: 0.875rem;
+}
+
+.sign-in-notice {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--sign-in-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@media (max-width: 1023px) {
+  .sign-in-hero {
+    display: none;
+  }
+
+  .sign-in-panel {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .sign-in-panel {
+    align-items: flex-start;
+    padding: 2rem 1.5rem;
+  }
+
+  .sign-in-content {
+    margin-top: 2rem;
+  }
+
+  .sign-in-header {
+    margin-bottom: 2rem;
+  }
 }
