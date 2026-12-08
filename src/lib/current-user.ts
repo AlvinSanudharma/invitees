@@ -12,7 +12,7 @@ export async function getCurrentUser() {
       where: { tokenHash: hashSessionToken(sessionToken) },
       select: {
         expiresAt: true,
-        user: { select: { id: true, name: true, email: true, emailVerifiedAt: true } },
+        user: { select: { id: true, name: true, email: true, emailVerifiedAt: true, role: true, createdAt: true } },
       },
     });
 

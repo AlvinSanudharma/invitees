@@ -1,0 +1,31 @@
+import { Prisma } from "@prisma/client";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireContentAdmin } from "@/lib/admin";
+import { prisma } from "@/lib/prisma";
+
+const jsonSchema = z.record(z.string(), z.unknown());
+const templateSchema = z.object({ categoryId: z.string().min(1), name: z.string().trim().min(1).max(120), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), thumbnailUrl: z.string().url().nullable().optional(), previewUrl: z.string().url().nullable().optional(), status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).optional(), contentSchema: jsonSchema, themeConfig: jsonSchema });
+
+export async function GET() {
+  const auth = await requireContentAdmin();
+  if (auth.response) return auth.response;
+  return NextResponse.json({ templates: await prisma.template.findMany({ orderBy: { updatedAt: "desc" }, include: { category: true, versions: { orderBy: { version: "desc" }, take: 1 } } }) });
+}
+
+export async function POST(request: Request) {
+  const auth = await requireContentAdmin();
+  if (auth.response) return auth.response;
+  const parsed = templateSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ message: "Invalid template data." }, { status: 400 });
+  const { contentSchema, themeConfig, ...data } = parsed.data;
+  try {
+    const template = await prisma.$transaction(async (tx) => {
+      const created = await tx.template.create({ data: { ...data, status: data.status ?? "DRAFT" } });
+      const version = await tx.templateVersion.create({ data: { templateId: created.id, version: 1, contentSchema: contentSchema as Prisma.InputJsonValue, themeConfig: { create: { config: themeConfig as Prisma.InputJsonValue } } }, include: { themeConfig: true } });
+      await tx.auditLog.create({ data: { actorId: auth.user.id, action: "template.created", targetType: "Template", targetId: created.id, result: { versionId: version.id } } });
+      return { ...created, version };
+    });
+    return NextResponse.json({ template }, { status: 201 });
+  } catch { return NextResponse.json({ message: "Template could not be created. Check the category and slug." }, { status: 409 }); }
+}
