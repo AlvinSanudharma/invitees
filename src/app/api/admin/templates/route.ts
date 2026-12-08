@@ -3,9 +3,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireContentAdmin } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
+import { slugify, uniqueSlug } from "@/lib/slug";
 
 const jsonSchema = z.record(z.string(), z.unknown());
-const templateSchema = z.object({ categoryId: z.string().min(1), name: z.string().trim().min(1).max(120), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), thumbnailUrl: z.string().url().nullable().optional(), previewUrl: z.string().url().nullable().optional(), status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).optional(), contentSchema: jsonSchema, themeConfig: jsonSchema });
+const templateSchema = z.object({ categoryId: z.string().min(1), name: z.string().trim().min(1).max(120), slug: z.string().optional(), thumbnailUrl: z.string().url().nullable().optional(), previewUrl: z.string().url().nullable().optional(), status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).optional(), contentSchema: jsonSchema, themeConfig: jsonSchema });
 
 export async function GET() {
   const auth = await requireContentAdmin();
@@ -18,7 +19,10 @@ export async function POST(request: Request) {
   if (auth.response) return auth.response;
   const parsed = templateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: "Invalid template data." }, { status: 400 });
-  const { contentSchema, themeConfig, ...data } = parsed.data;
+  const { contentSchema, themeConfig, ...rest } = parsed.data;
+  const { name } = rest;
+  const slug = await uniqueSlug(slugify(name, "template"), async (candidate) => Boolean(await prisma.template.findUnique({ where: { slug: candidate }, select: { id: true } })));
+  const data = { ...rest, name, slug };
   try {
     const template = await prisma.$transaction(async (tx) => {
       const created = await tx.template.create({ data: { ...data, status: data.status ?? "DRAFT" } });
