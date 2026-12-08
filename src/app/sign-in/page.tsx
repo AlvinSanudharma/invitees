@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { AuthToast, AuthToastState } from "@/components/auth-toast";
 
 type IconName = "arrow-right" | "eye" | "eye-off" | "lock" | "mail" | "mail-open" | "quote";
 
@@ -32,11 +33,19 @@ function Icon({ name, className = "" }: { name: IconName; className?: string }) 
 
 export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [toast, setToast] = useState<AuthToastState | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("registered") === "1") {
+      setToast({ type: "success", message: "Account created successfully. Please login to continue." });
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice("Sign-in will be available when authentication is connected.");
+    setToast({ type: "error", message: "Failed to sign in. Authentication is not available yet." });
   }
 
   return (
@@ -106,16 +115,16 @@ export default function SignInPage() {
 
             <div className="sign-in-divider" aria-hidden="true"><span /> <strong>OR</strong> <span /></div>
 
-            <button type="button" className="sign-in-google" onClick={() => setNotice("Google sign-in will be available when authentication is connected.")}>
+            <button type="button" className="sign-in-google" onClick={() => setToast({ type: "error", message: "Failed to sign in with Google. This option is not available yet." })}>
               <span className="sign-in-google-mark" aria-hidden="true">G</span>
               Sign in with Google
             </button>
           </form>
 
           <p className="sign-in-footer">Don&apos;t have an account? <Link href="/sign-up">Sign up for free</Link></p>
-          {notice && <p className="sign-in-notice" role="status">{notice}</p>}
         </div>
       </section>
+      <AuthToast toast={toast} onClose={() => setToast(null)} />
     </main>
   );
 }

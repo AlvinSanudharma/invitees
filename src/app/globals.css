@@ -376,6 +376,84 @@ a {
   text-align: center;
 }
 
+.auth-toast {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 50;
+  display: flex;
+  max-width: min(26rem, calc(100vw - 3rem));
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid;
+  border-radius: 0.875rem;
+  box-shadow: 0 1rem 2.5rem rgb(8 12 26 / 16%);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  animation: auth-toast-in 180ms ease-out;
+}
+
+.auth-toast-success {
+  border-color: rgb(48 178 45 / 25%);
+  color: #176b20;
+  background: #f0fbf0;
+}
+
+.auth-toast-error {
+  border-color: rgb(237 107 96 / 30%);
+  color: #9f2f27;
+  background: #fff4f2;
+}
+
+.auth-toast-icon {
+  display: grid;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.auth-toast-success .auth-toast-icon {
+  background: #30b22d;
+}
+
+.auth-toast-error .auth-toast-icon {
+  background: #ed6b60;
+}
+
+.auth-toast-close {
+  margin-left: 0.5rem;
+  padding: 0;
+  border: 0;
+  color: currentColor;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.auth-toast-close:hover {
+  opacity: 1;
+}
+
+@keyframes auth-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 1023px) {
   .sign-in-hero {
     display: none;

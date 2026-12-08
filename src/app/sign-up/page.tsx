@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { AuthToast, AuthToastState } from "@/components/auth-toast";
 
 type IconName = "arrow-right" | "eye" | "eye-off" | "lock" | "mail" | "mail-open" | "quote";
 
@@ -40,14 +42,15 @@ function UserIcon() {
 }
 
 export default function SignUpPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [toast, setToast] = useState<AuthToastState | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice(null);
+    setToast(null);
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get("name") ?? "").trim();
     const email = String(formData.get("email") ?? "").trim();
@@ -55,7 +58,7 @@ export default function SignUpPage() {
     const confirmation = String(formData.get("passwordConfirmation") ?? "");
 
     if (password !== confirmation) {
-      setNotice("Passwords do not match. Please check both password fields.");
+      setToast({ type: "error", message: "Passwords do not match. Please check both password fields." });
       return;
     }
 
@@ -70,14 +73,13 @@ export default function SignUpPage() {
       const data = await response.json() as { message?: string };
 
       if (!response.ok) {
-        setNotice(data.message ?? "We could not create your account. Please try again.");
+        setToast({ type: "error", message: data.message ?? "Failed to create your account. Please try again." });
         return;
       }
 
-      setNotice("Account created successfully. You can sign in once email verification is available.");
-      event.currentTarget.reset();
+      router.push("/sign-in?registered=1");
     } catch {
-      setNotice("We could not reach the server. Please check your connection and try again.");
+      setToast({ type: "error", message: "Failed to create your account. Please check your connection and try again." });
     } finally {
       setIsSubmitting(false);
     }
@@ -166,16 +168,16 @@ export default function SignUpPage() {
 
             <div className="sign-in-divider" aria-hidden="true"><span /> <strong>OR</strong> <span /></div>
 
-            <button type="button" className="sign-in-google" onClick={() => setNotice("Google sign-up will be available when authentication is connected.")}>
+            <button type="button" className="sign-in-google" onClick={() => setToast({ type: "error", message: "Failed to sign up with Google. This option is not available yet." })}>
               <span className="sign-in-google-mark" aria-hidden="true">G</span>
               Sign up with Google
             </button>
           </form>
 
           <p className="sign-in-footer">Already have an account? <Link href="/sign-in">Sign in</Link></p>
-          {notice && <p className="sign-in-notice" role="status">{notice}</p>}
         </div>
       </section>
+      <AuthToast toast={toast} onClose={() => setToast(null)} />
     </main>
   );
 }
