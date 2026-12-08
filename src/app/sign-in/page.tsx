@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { AuthToast, AuthToastState } from "@/components/auth-toast";
 
@@ -32,20 +33,49 @@ function Icon({ name, className = "" }: { name: IconName; className?: string }) 
 }
 
 export default function SignInPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [toast, setToast] = useState<AuthToastState | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("registered") === "1") {
       setToast({ type: "success", message: "Account created successfully. Please login to continue." });
       window.history.replaceState({}, "", window.location.pathname);
+    } else if (params.get("loggedOut") === "1") {
+      setToast({ type: "success", message: "You have been logged out successfully. Please login to continue." });
+      window.history.replaceState({}, "", window.location.pathname);
     }
   }, []);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setToast({ type: "error", message: "Failed to sign in. Authentication is not available yet." });
+    setToast(null);
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/auth/sign-in", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await response.json() as { message?: string };
+
+      if (!response.ok) {
+        setToast({ type: "error", message: data.message ?? "Failed to sign in. Please try again." });
+        return;
+      }
+
+      router.push("/");
+    } catch {
+      setToast({ type: "error", message: "Failed to sign in. Please check your connection and try again." });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -108,8 +138,8 @@ export default function SignInPage() {
               <span>Remember me for 30 days</span>
             </label>
 
-            <button type="submit" className="sign-in-submit">
-              <span>Sign In</span>
+            <button type="submit" className="sign-in-submit" disabled={isSubmitting} aria-busy={isSubmitting}>
+              <span>{isSubmitting ? "Signing in..." : "Sign In"}</span>
               <Icon name="arrow-right" />
             </button>
 
