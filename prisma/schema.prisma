@@ -214,6 +214,7 @@ model TemplateVersion {
   templateId String
   version Int
   contentSchema Json
+  previewContent Json?
   createdAt DateTime @default(now())
   template Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
   themeConfig ThemeConfig?

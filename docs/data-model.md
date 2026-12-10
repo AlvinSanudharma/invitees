@@ -169,6 +169,7 @@ Dokumentasi model Prisma untuk platform undangan digital. Field yang berupa arra
 | `templateId` | `String` | Ya | Foreign key ke `Template.id` |
 | `version` | `Int` | Ya | Nomor versi, unik per template |
 | `contentSchema` | `Json` | Ya | Schema slot konten user |
+| `previewContent` | `Json?` | Tidak | Isi contoh yang disimpan untuk preview template |
 | `createdAt` | `DateTime` | Ya | Waktu versi dibuat |
 | `template` | `Template` | Ya | Template induk |
 | `themeConfig` | `ThemeConfig?` | Tidak | Konfigurasi visual yang dikunci |
