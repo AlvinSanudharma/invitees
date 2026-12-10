@@ -46,15 +46,10 @@ export function DashboardShell({
             </Link>
           ))}
           {isAdmin && (
-            <Link
-              href="/dashboard/admin"
-              className={
-                pathname.startsWith("/dashboard/admin") ? "active" : ""
-              }
-              onClick={() => setOpen(false)}
-            >
-              <span>⚙</span>Kelola Kategori
-            </Link>
+            <>
+              <Link href="/dashboard/admin" className={pathname === "/dashboard/admin" ? "active" : ""} onClick={() => setOpen(false)}><span>⚙</span>Kelola Kategori</Link>
+              <Link href="/dashboard/admin/templates" className={pathname.startsWith("/dashboard/admin/templates") ? "active" : ""} onClick={() => setOpen(false)}><span>▣</span>Master Template</Link>
+            </>
           )}
         </nav>
         <div className="dashboard-sidebar-bottom">

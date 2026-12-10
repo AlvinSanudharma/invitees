@@ -4,14 +4,16 @@ import { z } from "zod";
 import { requireContentAdmin } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import { slugify, uniqueSlug } from "@/lib/slug";
+import { imageValueSchema } from "@/lib/media";
+import { DEFAULT_CONTENT_SCHEMA, DEFAULT_THEME_CONFIG } from "@/lib/template-schema";
 
 const jsonSchema = z.record(z.string(), z.unknown());
-const templateSchema = z.object({ categoryId: z.string().min(1), name: z.string().trim().min(1).max(120), slug: z.string().optional(), thumbnailUrl: z.string().url().nullable().optional(), previewUrl: z.string().url().nullable().optional(), status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).optional(), contentSchema: jsonSchema, themeConfig: jsonSchema });
+const templateSchema = z.object({ categoryId: z.string().min(1), name: z.string().trim().min(1).max(120), slug: z.string().optional(), thumbnailUrl: imageValueSchema, previewUrl: imageValueSchema, status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).optional(), contentSchema: jsonSchema.default(DEFAULT_CONTENT_SCHEMA), themeConfig: jsonSchema.default(DEFAULT_THEME_CONFIG) });
 
 export async function GET() {
   const auth = await requireContentAdmin();
   if (auth.response) return auth.response;
-  return NextResponse.json({ templates: await prisma.template.findMany({ orderBy: { updatedAt: "desc" }, include: { category: true, versions: { orderBy: { version: "desc" }, take: 1 } } }) });
+  return NextResponse.json({ templates: await prisma.template.findMany({ orderBy: { updatedAt: "desc" }, include: { category: true, versions: { orderBy: { version: "desc" }, take: 1, include: { themeConfig: true } } } }) });
 }
 
 export async function POST(request: Request) {
