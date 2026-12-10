@@ -69,6 +69,20 @@ function readTheme(config: unknown): Theme {
   };
 }
 
+function formatEventDate(value: string | undefined) {
+  if (!value) return "Tanggal acara belum diisi";
+  const datePart = value.split("T")[0];
+  const [year, month, day] = datePart.split("-").map(Number);
+  if (!year || !month || !day) return value;
+  return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function formatEventTime(value: string | undefined) {
+  if (!value) return "Waktu acara belum diisi";
+  const match = /^(\d{1,2}):(\d{2})/.exec(value);
+  return match ? `${match[1].padStart(2, "0")}:${match[2]}` : value;
+}
+
 function readPreviewContent(content: unknown): PreviewContent {
   if (!content || typeof content !== "object") return {};
   const value = content as Record<string, unknown>;
@@ -86,7 +100,7 @@ function readPreviewContent(content: unknown): PreviewContent {
     },
     event: {
       title: typeof event.title === "string" ? event.title : typeof source["event.title"] === "string" ? source["event.title"] as string : undefined,
-      date: typeof event.date === "string" ? event.date : typeof source["event.date"] === "string" ? source["event.date"] as string : undefined,
+      date: typeof event.date === "string" ? event.date : typeof source["event.date"] === "string" ? source["event.date"] as string : typeof source["events.date"] === "string" ? source["events.date"] as string : undefined,
       time: typeof event.time === "string" ? event.time : typeof source["event.time"] === "string" ? source["event.time"] as string : undefined,
       venue: typeof event.venue === "string" ? event.venue : typeof source["event.venue"] === "string" ? source["event.venue"] as string : undefined,
     },
@@ -154,9 +168,8 @@ export default async function TemplatePreview({
     previewContent.couple?.shortBio?.trim() || "Kata pembuka belum diisi";
   const eventTitle =
     previewContent.event?.title?.trim() || "Judul acara belum diisi";
-  const eventDate =
-    previewContent.event?.date?.trim() || "Tanggal acara belum diisi";
-  const eventTime = previewContent.event?.time?.trim() || "Waktu belum diisi";
+  const eventDate = formatEventDate(previewContent.event?.date?.trim());
+  const eventTime = formatEventTime(previewContent.event?.time?.trim());
   const eventVenue =
     previewContent.event?.venue?.trim() || "Lokasi acara belum diisi";
   const story = previewContent.story?.trim() || "Cerita pasangan belum diisi";

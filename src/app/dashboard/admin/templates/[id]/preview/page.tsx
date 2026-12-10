@@ -7,6 +7,20 @@ export const dynamic = "force-dynamic";
 
 type PreviewContent = { couple?: { partnerOneName?: string; partnerTwoName?: string; shortBio?: string }; event?: { title?: string; date?: string; time?: string; venue?: string }; story?: string };
 type Theme = { colors: { primary: string; foreground: string; secondary: string; background: string; surface: string; border: string }; typography: { fontFamily: string; headingWeight: number; bodyWeight: number }; radius: { medium: string; large: string; pill: string } };
+function formatEventDate(value: string | undefined) {
+  if (!value) return "Tanggal acara belum diisi";
+  const datePart = value.split("T")[0];
+  const [year, month, day] = datePart.split("-").map(Number);
+  if (!year || !month || !day) return value;
+  return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function formatEventTime(value: string | undefined) {
+  if (!value) return "Waktu acara belum diisi";
+  const match = /^(\d{1,2}):(\d{2})/.exec(value);
+  return match ? `${match[1].padStart(2, "0")}:${match[2]}` : value;
+}
+
 function readPreviewContent(value: unknown): PreviewContent {
   if (!value || typeof value !== "object") return {};
   const data = value as Record<string, unknown>;
@@ -22,7 +36,7 @@ function readPreviewContent(value: unknown): PreviewContent {
     },
     event: {
       title: typeof event.title === "string" ? event.title : typeof source["event.title"] === "string" ? source["event.title"] as string : undefined,
-      date: typeof event.date === "string" ? event.date : typeof source["event.date"] === "string" ? source["event.date"] as string : undefined,
+      date: typeof event.date === "string" ? event.date : typeof source["event.date"] === "string" ? source["event.date"] as string : typeof source["events.date"] === "string" ? source["events.date"] as string : undefined,
       time: typeof event.time === "string" ? event.time : typeof source["event.time"] === "string" ? source["event.time"] as string : undefined,
       venue: typeof event.venue === "string" ? event.venue : typeof source["event.venue"] === "string" ? source["event.venue"] as string : undefined,
     },
@@ -61,8 +75,8 @@ export default async function AdminTemplatePreview({ params }: { params: Promise
   const partnerTwo = couple.partnerTwoName?.trim() || "Nama pasangan 2 belum diisi";
   const bio = couple.shortBio?.trim() || "Kata pembuka belum diisi";
   const eventTitle = event.title?.trim() || "Judul acara belum diisi";
-  const eventDate = event.date?.trim() || "Tanggal acara belum diisi";
-  const eventTime = event.time?.trim() || "Waktu belum diisi";
+  const eventDate = formatEventDate(event.date?.trim());
+  const eventTime = formatEventTime(event.time?.trim());
   const eventVenue = event.venue?.trim() || "Lokasi acara belum diisi";
   const story = content.story?.trim() || "Cerita pasangan belum diisi";
   const style = { "--inv-primary": theme.colors.primary, "--inv-foreground": theme.colors.foreground, "--inv-secondary": theme.colors.secondary, "--inv-background": theme.colors.background, "--inv-surface": theme.colors.surface, "--inv-border": theme.colors.border, "--inv-font": theme.typography.fontFamily, "--inv-heading-weight": theme.typography.headingWeight, "--inv-body-weight": theme.typography.bodyWeight, "--inv-radius-medium": theme.radius.medium, "--inv-radius-large": theme.radius.large, "--inv-radius-pill": theme.radius.pill } as React.CSSProperties;
