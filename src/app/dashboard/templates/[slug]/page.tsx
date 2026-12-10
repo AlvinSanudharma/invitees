@@ -13,6 +13,7 @@ type PreviewContent = {
   };
   event?: { title?: string; date?: string; time?: string; venue?: string };
   story?: string;
+  heroImage?: string;
 };
 type Theme = {
   colors: {
@@ -99,12 +100,13 @@ function readPreviewContent(content: unknown): PreviewContent {
       shortBio: typeof couple.shortBio === "string" ? couple.shortBio : typeof source["couple.shortBio"] === "string" ? source["couple.shortBio"] as string : undefined,
     },
     event: {
-      title: typeof event.title === "string" ? event.title : typeof source["event.title"] === "string" ? source["event.title"] as string : undefined,
+      title: typeof event.title === "string" ? event.title : typeof source["event.title"] === "string" ? source["event.title"] as string : typeof source["events.title"] === "string" ? source["events.title"] as string : undefined,
       date: typeof event.date === "string" ? event.date : typeof source["event.date"] === "string" ? source["event.date"] as string : typeof source["events.date"] === "string" ? source["events.date"] as string : undefined,
-      time: typeof event.time === "string" ? event.time : typeof source["event.time"] === "string" ? source["event.time"] as string : undefined,
-      venue: typeof event.venue === "string" ? event.venue : typeof source["event.venue"] === "string" ? source["event.venue"] as string : undefined,
+      time: typeof event.time === "string" ? event.time : typeof source["event.time"] === "string" ? source["event.time"] as string : typeof source["events.time"] === "string" ? source["events.time"] as string : typeof source["events.reception.time"] === "string" ? source["events.reception.time"] as string : undefined,
+      venue: typeof event.venue === "string" ? event.venue : typeof source["event.venue"] === "string" ? source["event.venue"] as string : typeof source["events.reception.venue"] === "string" ? source["events.reception.venue"] as string : typeof source["events.ceremony.venue"] === "string" ? source["events.ceremony.venue"] as string : undefined,
     },
     story: typeof source.story === "string" ? source.story : typeof source["loveStory.body"] === "string" ? source["loveStory.body"] as string : undefined,
+    heroImage: typeof source["hero.image"] === "string" ? source["hero.image"] as string : undefined,
   };
 }
 
@@ -123,6 +125,7 @@ function mergePreviewContent(templateContent: PreviewContent, invitationContent:
       venue: value(invitationContent.event?.venue, templateContent.event?.venue),
     },
     story: value(invitationContent.story, templateContent.story),
+    heroImage: value(invitationContent.heroImage, templateContent.heroImage),
   };
 }
 
@@ -173,7 +176,7 @@ export default async function TemplatePreview({
   const eventVenue =
     previewContent.event?.venue?.trim() || "Lokasi acara belum diisi";
   const story = previewContent.story?.trim() || "Cerita pasangan belum diisi";
-  const heroImage = template.previewUrl ?? template.thumbnailUrl;
+  const heroImage = previewContent.heroImage || template.previewUrl || template.thumbnailUrl;
   const cssVariables = {
     "--inv-primary": theme.colors.primary,
     "--inv-foreground": theme.colors.foreground,
@@ -205,9 +208,9 @@ export default async function TemplatePreview({
             template ini.
           </p>
         </div>
-        <button className="primary-button" type="button">
+        <Link href={`/dashboard/invitations/new?template=${template.id}`} className="primary-button">
           Gunakan template
-        </button>
+        </Link>
       </div>
       <section
         className="invitation-preview-layout"
